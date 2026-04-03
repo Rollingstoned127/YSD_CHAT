@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>YSD Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0d0d0d;
+  --panel: #141414;
+  --card: #1a1a1a;
+  --border: #252525;
+  --accent: #e8a000;
+  --accent2: #c06800;
+  --danger: #e05050;
+  --text: #ebebeb;
+  --muted: #5a5a5a;
+  --sub: #888;
+  --online: #4ade80;
+  --away: #facc15;
+  --bubble-out-bg: #e8a000;
+  --bubble-out-text: #000;
+  --bubble-in-bg: #1f1f1f;
+  --bubble-in-text: #ebebeb;
+  --radius: 12px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── AUTH SCREEN ──────────────────────────────────────────── */
+#auth-screen {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse 60% 40% at 70% 20%, rgba(232,160,0,0.07) 0%, transparent 70%),
+    var(--bg);
+}
+.auth-box {
+  width: 380px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 40px 36px 36px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+}
+.auth-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.auth-logo span { color: var(--text); }
+.auth-tagline { font-size: 12px; color: var(--muted); margin-bottom: 32px; }
+
+.auth-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--card);
+  border-radius: 8px;
+  padding: 4px;
+  margin-bottom: 28px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sub);
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tab-btn.active {
+  background: var(--accent);
+  color: #000;
+  font-weight: 600;
+}
+
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 11px; color: var(--sub); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+.field input {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.field input:focus { border-color: var(--accent); }
+.field input::placeholder { color: var(--muted); }
+
+.auth-btn {
+  width: 100%;
+  padding: 12px;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #000;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.15s, transform 0.1s;
+}
+.auth-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+.auth-btn:active { transform: translateY(0); }
+
+.auth-error {
+  background: rgba(224,80,80,0.12);
+  border: 1px solid rgba(224,80,80,0.3);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #f87171;
+  margin-bottom: 14px;
+  display: none;
+}
+.auth-error.show { display: block; }
+
+/* ── APP SCREEN ───────────────────────────────────────────── */
+#app-screen {
+  display: none;
+  width: 100%;
+  height: 100%;
+  flex-direction: row;
+}
+#app-screen.visible { display: flex; }
+
+/* SIDEBAR */
+#sidebar {
+  width: 270px;
+  min-width: 270px;
+  height: 100%;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+#sidebar-top {
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+#sidebar-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+#sidebar-logo span { color: var(--text); }
+#sidebar-user {
+  font-size: 12px;
+  color: var(--sub);
+}
+#sidebar-user strong { color: var(--text); }
+
+#search-box {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+#search-box input {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+#search-box input:focus { border-color: var(--accent); }
+#search-box input::placeholder { color: var(--muted); }
+
+#user-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+#user-list::-webkit-scrollbar { width: 3px; }
+#user-list::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 3px; }
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+  transition: background 0.12s;
+  border-left: 2px solid transparent;
+}
+.user-item:hover { background: #1c1c1c; }
+.user-item.active { background: #1e1900; border-left-color: var(--accent); }
+.user-item.active .ui-name { color: var(--accent); }
+
+.ui-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: #222;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+  flex-shrink: 0;
+  position: relative;
+}
+.ui-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--panel);
+  position: absolute;
+  bottom: 0; right: 0;
+}
+.ui-dot.on { background: var(--online); }
+.ui-dot.off { background: var(--muted); }
+
+.ui-info { flex: 1; overflow: hidden; }
+.ui-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-last { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.ui-unread {
+  background: var(--accent);
+  color: #000;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 1px 6px;
+  flex-shrink: 0;
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+#sidebar-footer {
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#my-avatar-sm {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: #1a2e1a;
+  color: var(--online);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  flex-shrink: 0;
+}
+#my-name-sm { font-size: 12px; font-weight: 500; }
+#my-role-sm { font-size: 10px; color: var(--muted); }
+#logout-btn {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 11px;
+  color: var(--sub);
+  cursor: pointer;
+  font-family: 'Barlow', sans-serif;
+  transition: all 0.15s;
+}
+#logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+/* CHAT MAIN */
+#chat-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+#empty-chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--muted);
+}
+#empty-chat .big { font-size: 48px; opacity: 0.3; }
+#empty-chat p { font-size: 13px; }
+
+#chat-view { display: none; flex-direction: column; height: 100%; }
+#chat-view.visible { display: flex; }
+
+#chat-header {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+#ch-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+  position: relative;
+}
+#ch-dot { width:8px; height:8px; border-radius:50%; border:2px solid var(--panel); position:absolute; bottom:0; right:0; }
+#ch-name { font-size: 15px; font-weight: 600; }
+#ch-status { font-size: 11px; color: var(--sub); }
+#conn-status {
+  margin-left: auto;
+  font-size: 10px;
+  font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: 0.06em;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: rgba(74,222,128,0.1);
+  color: var(--online);
+  border: 1px solid rgba(74,222,128,0.2);
+}
+#conn-status.disconnected {
+  background: rgba(90,90,90,0.1);
+  color: var(--muted);
+  border-color: var(--border);
+}
+
+#messages-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 20px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#messages-wrap::-webkit-scrollbar { width: 4px; }
+#messages-wrap::-webkit-scrollbar-thumb { background: #222; border-radius: 4px; }
+
+.day-sep {
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: 0.1em;
+  margin: 12px 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.day-sep::before, .day-sep::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.msg-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  animation: slideUp 0.18s ease;
+}
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(6px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.msg-row.out { flex-direction: row-reverse; }
+
+.msg-av {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-bottom: 2px;
+}
+.msg-av.hidden { visibility: hidden; }
+
+.bubble {
+  max-width: 60%;
+  padding: 9px 13px;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.msg-row.in .bubble {
+  background: var(--bubble-in-bg);
+  color: var(--bubble-in-text);
+  border-radius: 14px 14px 14px 3px;
+  border: 1px solid var(--border);
+}
+.msg-row.out .bubble {
+  background: var(--bubble-out-bg);
+  color: var(--bubble-out-text);
+  border-radius: 14px 14px 3px 14px;
+  font-weight: 500;
+}
+.msg-time {
+  font-size: 9px;
+  color: var(--muted);
+  padding: 0 4px 4px;
+  font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.typing-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+.typing-bubble {
+  background: var(--bubble-in-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 14px 3px;
+  padding: 10px 14px;
+  display: flex; gap: 4px; align-items: center;
+}
+.typing-bubble span {
+  width: 5px; height: 5px;
+  background: var(--sub);
+  border-radius: 50%;
+  animation: tb 1.2s infinite;
+}
+.typing-bubble span:nth-child(2) { animation-delay:.2s; }
+.typing-bubble span:nth-child(3) { animation-delay:.4s; }
+@keyframes tb { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+
+#input-row {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+#msg-input {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  outline: none;
+  resize: none;
+  min-height: 42px;
+  max-height: 120px;
+  line-height: 1.5;
+  transition: border-color 0.2s;
+}
+#msg-input:focus { border-color: var(--accent); }
+#msg-input::placeholder { color: var(--muted); }
+#send-btn {
+  width: 42px; height: 42px;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s, transform 0.1s;
+}
+#send-btn:hover { background: var(--accent2); transform: scale(1.05); }
+#send-btn svg { width: 18px; height: 18px; fill: #000; }
+
+/* TOAST */
+#toast {
+  position: fixed;
+  bottom: 20px; right: 20px;
+  background: var(--card);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 16px;
+  max-width: 260px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all 0.25s;
+  pointer-events: none;
+  z-index: 999;
+  font-size: 12px;
+}
+#toast.show { opacity:1; transform:translateY(0); }
+#toast-from { font-weight: 600; color: var(--accent); margin-bottom: 2px; }
+#toast-text { color: var(--sub); }
+
+/* RECONNECT BANNER */
+#reconnect-banner {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: var(--danger);
+  color: #fff;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px;
+  z-index: 100;
+  letter-spacing: 0.04em;
+}
+#reconnect-banner.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">YSD <span>Chat</span></div>
+    <div class="auth-tagline">Young &amp; Sons Drywall — Internal Messaging</div>
+    <div class="auth-tabs">
+      <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Log In</button>
+      <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Create Account</button>
+    </div>
+    <div class="auth-error" id="auth-error"></div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <div class="field"><label>Username</label><input type="text" id="l-user" placeholder="your username" autocomplete="username"/></div>
+      <div class="field"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter') doLogin()"/></div>
+      <button class="auth-btn" onclick="doLogin()">LOG IN</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-register" style="display:none">
+      <div class="field"><label>Choose a Username</label><input type="text" id="r-user" placeholder="e.g. carlos_h" autocomplete="username"/></div>
+      <div class="field"><label>Password</label><input type="password" id="r-pass" placeholder="at least 6 characters" autocomplete="new-password"/></div>
+      <div class="field"><label>Confirm Password</label><input type="password" id="r-pass2" placeholder="repeat password" autocomplete="new-password"
+        onkeydown="if(event.key==='Enter') doRegister()"/></div>
+      <button class="auth-btn" onclick="doRegister()">CREATE ACCOUNT</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <div id="reconnect-banner">⚠ Connection lost — reconnecting...</div>
+
+  <div id="sidebar">
+    <div id="sidebar-top">
+      <div id="sidebar-logo">YSD <span>Chat</span></div>
+      <div id="sidebar-user">Logged in as <strong id="display-username"></strong></div>
+    </div>
+    <div id="search-box">
+      <input type="text" placeholder="Search users..." oninput="filterUsers(this.value)" id="user-search"/>
+    </div>
+    <div id="user-list"></div>
+    <div id="sidebar-footer">
+      <div id="my-avatar-sm"></div>
+      <div>
+        <div id="my-name-sm"></div>
+        <div id="my-role-sm">● Online</div>
+      </div>
+      <button id="logout-btn" onclick="doLogout()">Log Out</button>
+    </div>
+  </div>
+
+  <div id="chat-main">
+    <div id="empty-chat">
+      <div class="big">💬</div>
+      <p>Select a user to start a conversation</p>
+    </div>
+    <div id="chat-view">
+      <div id="chat-header">
+        <div id="ch-avatar"><div id="ch-dot"></div></div>
+        <div>
+          <div id="ch-name"></div>
+          <div id="ch-status"></div>
+        </div>
+        <div id="conn-status">● Connected</div>
+      </div>
+      <div id="messages-wrap"></div>
+      <div id="input-row">
+        <textarea id="msg-input" placeholder="Type a message…" rows="1"
+          oninput="autoResize(this)"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+        <button id="send-btn" onclick="sendMsg()">
+          <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><div id="toast-from"></div><div id="toast-text"></div></div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────────
+let ws = null;
+let me = null;           // { username, displayName }
+let activeChat = null;   // username string
+let allUsers = [];
+let unread = {};         // username → count
+let localHistory = {};   // username → [messages] (cache)
+const AVATAR_COLORS = [
+  ['#1a2d3a','#60a5fa'],['#1a1a3a','#a78bfa'],['#1a3a1a','#4ade80'],
+  ['#3a1a1a','#f87171'],['#3a1a1a','#fb923c'],['#2a1a3a','#c084fc'],
+  ['#1a3a2a','#34d399'],['#3a1a2a','#f472b6'],
+];
+function userColor(name) {
+  let h = 0; for (let c of name) h = (h*31 + c.charCodeAt(0)) & 0xffff;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+function initials(name) { return name.slice(0,2).toUpperCase(); }
+
+// ── WebSocket ────────────────────────────────────────────────────────────────
+const WS_URL = location.protocol === 'https:'
+  ? 'wss://' + location.host
+  : 'ws://' + location.host;
+
+function connect(onOpen) {
+  ws = new WebSocket(WS_URL);
+  ws.onopen = () => {
+    document.getElementById('reconnect-banner').classList.remove('show');
+    document.getElementById('conn-status').className = '';
+    document.getElementById('conn-status').textContent = '● Connected';
+    if (onOpen) onOpen();
+  };
+  ws.onmessage = (e) => handleMsg(JSON.parse(e.data));
+  ws.onclose = () => {
+    document.getElementById('conn-status').className = 'disconnected';
+    document.getElementById('conn-status').textContent = '○ Disconnected';
+    if (me) {
+      document.getElementById('reconnect-banner').classList.add('show');
+      setTimeout(() => connect(() => {
+        send({ type: 'login', username: me.username, password: sessionStorage.getItem('pw') });
+      }), 2500);
+    }
+  };
+}
+
+function send(obj) {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
+}
+
+// ── Message handler ──────────────────────────────────────────────────────────
+function handleMsg(msg) {
+  if (msg.type === 'error') { showAuthError(msg.text); return; }
+
+  if (msg.type === 'register_ok') {
+    showAuthError('Account created! You can now log in.', true);
+    switchTab('login');
+    document.getElementById('l-user').value = msg.username;
+    return;
+  }
+
+  if (msg.type === 'login_ok') {
+    me = { username: msg.username, displayName: msg.displayName };
+    allUsers = msg.users.filter(u => u.username !== me.username);
+    enterApp();
+    return;
+  }
+
+  if (msg.type === 'user_list') {
+    allUsers = msg.users.filter(u => u.username !== me.username);
+    renderUserList();
+    return;
+  }
+
+  if (msg.type === 'user_online') {
+    setUserOnline(msg.username, true);
+    return;
+  }
+
+  if (msg.type === 'user_offline') {
+    setUserOnline(msg.username, false);
+    return;
+  }
+
+  if (msg.type === 'history') {
+    localHistory[msg.with] = msg.messages;
+    if (activeChat === msg.with) renderMessages();
+    return;
+  }
+
+  if (msg.type === 'new_message') {
+    const m = msg.message;
+    const other = m.from === me.username ? m.to : m.from;
+    if (!localHistory[other]) localHistory[other] = [];
+    localHistory[other].push(m);
+    if (activeChat === other) {
+      renderMessages();
+    } else if (m.from !== me.username) {
+      unread[m.from] = (unread[m.from] || 0) + 1;
+      renderUserList();
+      showToast(m.from, m.text);
+    }
+    updateLastMsg(other, m);
+    return;
+  }
+}
+
+// ── Auth ─────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('tab-register').classList.toggle('active', tab==='register');
+  document.getElementById('form-login').style.display = tab==='login' ? '' : 'none';
+  document.getElementById('form-register').style.display = tab==='register' ? '' : 'none';
+  hideAuthError();
+}
+
+function showAuthError(text, good=false) {
+  const el = document.getElementById('auth-error');
+  el.textContent = text;
+  el.className = 'auth-error show';
+  if (good) el.style.cssText = 'display:block;background:rgba(74,222,128,0.1);border-color:rgba(74,222,128,0.3);color:#4ade80;';
+  else el.style.cssText = '';
+}
+function hideAuthError() { document.getElementById('auth-error').className = 'auth-error'; }
+
+function doLogin() {
+  const u = document.getElementById('l-user').value.trim();
+  const p = document.getElementById('l-pass').value;
+  if (!u || !p) { showAuthError('Please fill in all fields.'); return; }
+  sessionStorage.setItem('pw', p);
+  connect(() => send({ type: 'login', username: u, password: p }));
+}
+
+function doRegister() {
+  const u = document.getElementById('r-user').value.trim();
+  const p = document.getElementById('r-pass').value;
+  const p2 = document.getElementById('r-pass2').value;
+  if (!u || !p) { showAuthError('Please fill in all fields.'); return; }
+  if (p !== p2) { showAuthError('Passwords do not match.'); return; }
+  if (p.length < 6) { showAuthError('Password must be at least 6 characters.'); return; }
+  connect(() => send({ type: 'register', username: u, password: p }));
+}
+
+function doLogout() {
+  me = null; activeChat = null; allUsers = []; unread = {}; localHistory = {};
+  sessionStorage.removeItem('pw');
+  if (ws) ws.close();
+  document.getElementById('app-screen').classList.remove('visible');
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('l-user').value = '';
+  document.getElementById('l-pass').value = '';
+}
+
+// ── App ───────────────────────────────────────────────────────────────────────
+function enterApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').classList.add('visible');
+
+  const [bg, fg] = userColor(me.username);
+  document.getElementById('my-avatar-sm').style.cssText = `background:${bg};color:${fg};width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;`;
+  document.getElementById('my-avatar-sm').textContent = initials(me.displayName);
+  document.getElementById('my-name-sm').textContent = me.displayName;
+  document.getElementById('display-username').textContent = me.username;
+  renderUserList();
+}
+
+function renderUserList(filter='') {
+  const el = document.getElementById('user-list');
+  el.innerHTML = '';
+  const list = filter
+    ? allUsers.filter(u => u.username.includes(filter.toLowerCase()))
+    : allUsers;
+
+  if (!list.length) {
+    el.innerHTML = `<div style="padding:20px;text-align:center;font-size:12px;color:var(--muted)">No users found</div>`;
+    return;
+  }
+
+  list.forEach(u => {
+    const [bg, fg] = userColor(u.username);
+    const msgs = localHistory[u.username] || [];
+    const last = msgs.length ? msgs[msgs.length-1] : null;
+    const preview = last ? (last.from === me.username ? 'You: ' : '') + last.text : 'No messages yet';
+    const uc = unread[u.username] || 0;
+
+    const div = document.createElement('div');
+    div.className = 'user-item' + (activeChat === u.username ? ' active' : '');
+    div.innerHTML = `
+      <div class="ui-avatar" style="background:${bg};color:${fg};">
+        ${initials(u.displayName)}
+        <div class="ui-dot ${u.online ? 'on' : 'off'}"></div>
+      </div>
+      <div class="ui-info">
+        <div class="ui-name">${u.displayName}</div>
+        <div class="ui-last">${escHtml(preview.slice(0,40))}</div>
+      </div>
+      ${uc ? `<div class="ui-unread">${uc}</div>` : ''}`;
+    div.onclick = () => openChat(u.username);
+    el.appendChild(div);
+  });
+}
+
+function filterUsers(v) { renderUserList(v); }
+
+function openChat(username) {
+  activeChat = username;
+  unread[username] = 0;
+  renderUserList(document.getElementById('user-search').value);
+
+  const user = allUsers.find(u => u.username === username);
+  const [bg, fg] = userColor(username);
+
+  document.getElementById('empty-chat').style.display = 'none';
+  document.getElementById('chat-view').classList.add('visible');
+
+  const av = document.getElementById('ch-avatar');
+  av.style.cssText = `background:${bg};color:${fg};width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;position:relative;flex-shrink:0;`;
+  av.innerHTML = `${initials(user?.displayName || username)}<div id="ch-dot" class="ui-dot ${user?.online ? 'on':'off'}" style="position:absolute;bottom:0;right:0;"></div>`;
+
+  document.getElementById('ch-name').textContent = user?.displayName || username;
+  document.getElementById('ch-status').textContent = user?.online ? '● Online' : '○ Offline';
+
+  if (localHistory[username]) {
+    renderMessages();
+  } else {
+    send({ type: 'get_history', with: username });
+  }
+  document.getElementById('msg-input').focus();
+}
+
+function renderMessages() {
+  const wrap = document.getElementById('messages-wrap');
+  const msgs = localHistory[activeChat] || [];
+  wrap.innerHTML = '';
+
+  let lastDay = null;
+  msgs.forEach((m, i) => {
+    const d = new Date(m.time);
+    const dayStr = fmtDay(d);
+    if (dayStr !== lastDay) {
+      const sep = document.createElement('div');
+      sep.className = 'day-sep';
+      sep.textContent = dayStr;
+      wrap.appendChild(sep);
+      lastDay = dayStr;
+    }
+    const isOut = m.from === me.username;
+    const nextSame = msgs[i+1]?.from === m.from;
+    const [bg, fg] = userColor(m.from);
+
+    const row = document.createElement('div');
+    row.className = `msg-row ${isOut ? 'out' : 'in'}`;
+
+    const myBg = userColor(me.username);
+    const avStyle = isOut
+      ? `background:${myBg[0]};color:${myBg[1]};`
+      : `background:${bg};color:${fg};`;
+    const avInit = isOut ? initials(me.displayName) : initials(activeChat);
+
+    row.innerHTML = `
+      <div class="msg-av ${nextSame?'hidden':''}" style="${avStyle}">${avInit}</div>
+      <div>
+        <div class="bubble">${escHtml(m.text)}</div>
+        <div class="msg-time">${fmtTime(d)}</div>
+      </div>`;
+    wrap.appendChild(row);
+  });
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function sendMsg() {
+  const input = document.getElementById('msg-input');
+  const text = input.value.trim();
+  if (!text || !activeChat) return;
+  send({ type: 'send_message', to: activeChat, text });
+  input.value = '';
+  input.style.height = 'auto';
+}
+
+function setUserOnline(username, isOnline) {
+  const u = allUsers.find(u => u.username === username);
+  if (u) u.online = isOnline;
+  renderUserList(document.getElementById('user-search').value);
+  if (activeChat === username) {
+    document.getElementById('ch-status').textContent = isOnline ? '● Online' : '○ Offline';
+    const dot = document.getElementById('ch-dot');
+    if (dot) { dot.className = `ui-dot ${isOnline ? 'on':'off'}`; dot.style.cssText='position:absolute;bottom:0;right:0;'; }
+  }
+}
+
+function updateLastMsg(username, m) {
+  renderUserList(document.getElementById('user-search').value);
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function fmtTime(d) { return d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); }
+function fmtDay(d) {
+  const t = new Date(); const y = new Date(); y.setDate(y.getDate()-1);
+  if (d.toDateString()===t.toDateString()) return 'TODAY';
+  if (d.toDateString()===y.toDateString()) return 'YESTERDAY';
+  return d.toLocaleDateString([], { month:'short', day:'numeric', year:'numeric' });
+}
+function escHtml(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,120)+'px'; }
+
+function showToast(from, text) {
+  document.getElementById('toast-from').textContent = from;
+  document.getElementById('toast-text').textContent = text.length > 50 ? text.slice(0,50)+'…' : text;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
